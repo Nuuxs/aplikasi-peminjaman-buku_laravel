@@ -449,6 +449,11 @@
         color: #fff;
     }
     .pagination-loka .page-link:hover { background: var(--bg-card); color: var(--primary); }
+
+    .modal-dialog-scrollable .modal-body {
+    overflow-y: auto !important;
+    max-height: calc(100vh - 200px);
+}
 </style>
 @endpush
 
@@ -819,6 +824,17 @@
             <form action="{{ route('admin.categories.store') }}" method="POST">
                 @csrf
                 <div class="modal-body">
+                    {{-- Tambahkan ini --}}
+                    @if($errors->any())
+                        <div style="background:#fce4ec;border:1.5px solid #f48fb1;border-radius:10px;padding:10px 14px;font-size:13px;color:#c62828;margin-bottom:14px;">
+                            <ul style="margin:0;padding-left:16px;">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    {{-- sisa form --}}
                     <div class="mb-3">
                         <label class="form-label-loka">Nama Kategori <span style="color:red">*</span></label>
                         <input type="text" name="name" class="form-control-loka" required placeholder="Contoh: Fiksi, Sains, Teknologi...">
@@ -836,16 +852,11 @@
                             @foreach($categories as $cat)
                                 <div style="display:flex;align-items:center;gap:4px;background:rgba(45,90,39,0.1);border-radius:20px;padding:3px 6px 3px 12px;">
                                     <span style="color:#2D5A27;font-size:0.78rem;font-weight:600;">{{ $cat->name }}</span>
-                                    <form method="POST" action="{{ route('admin.categories.destroy', $cat->id) }}"
-                                        onsubmit="return confirm('Hapus kategori {{ $cat->name }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                style="background:#fce4ec;border:none;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#c62828;font-size:10px;padding:0;transition:background .2s;"
-                                                title="Hapus kategori">
-                                            <i class="bi bi-x"></i>
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            onclick="deleteCategory({{ $cat->id }}, '{{ $cat->name }}')"
+                                            style="background:#fce4ec;border:none;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#c62828;font-size:10px;padding:0;">
+                                        <i class="bi bi-x"></i>
+                                    </button>
                                 </div>
                             @endforeach
                         </div>
@@ -856,6 +867,11 @@
                     <button type="button" class="btn-modal-cancel" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn-modal-submit"><i class="bi bi-plus-lg me-1"></i>Tambah Kategori</button>
                 </div>
+            </form>
+            {{-- Form hapus kategori (di luar modal) --}}
+            <form id="formDeleteCategory" method="POST" action="">
+                @csrf
+                @method('DELETE')
             </form>
         </div>
     </div>
@@ -959,5 +975,13 @@
     @if($errors->any())
         new bootstrap.Modal(document.getElementById('modalTambahBuku')).show();
     @endif
+
+    function deleteCategory(id, name) {
+    if (confirm('Hapus kategori "' + name + '"?')) {
+        const form = document.getElementById('formDeleteCategory');
+        form.action = '/admin/categories/' + id;
+        form.submit();
+    }
+}
 </script>
 @endpush
