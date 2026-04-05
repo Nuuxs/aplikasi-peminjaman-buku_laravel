@@ -154,14 +154,14 @@ class LoanController extends Controller
     }
 
     public function show(Loan $loan)
-    {
-        // Pastikan hanya pemilik yang bisa lihat
-        if ($loan->user_id !== Auth::id()) {
-            abort(403);
-        }
-
-        $loan->load(['loanDetails.book.category', 'loanDetails.bookCopy', 'fine']);
-
-        return view('peminjam.loans.show', compact('loan'));
+{
+    // Pastikan hanya pemilik yang bisa lihat
+    if ((int) $loan->user_id !== (int) Auth::id()) {
+        abort(403);
     }
+
+    $loan->load(['loanDetails.book.category', 'loanDetails.bookCopy', 'fine']);
+
+    return view('peminjam.loans.show', compact('loan'));
+}
 }

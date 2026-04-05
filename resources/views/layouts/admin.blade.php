@@ -446,7 +446,7 @@
                 <div class="page-subtitle">@yield('page-subtitle', '')</div>
             </div>
         </div>
-        <div class="topbar-right">
+        {{-- <div class="topbar-right">
             <a href="#" class="topbar-btn">
                 <i class="bi bi-bell"></i>
                 @if(isset($pendingLoans) && $pendingLoans > 0)
@@ -456,7 +456,7 @@
             <a href="#" class="topbar-btn">
                 <i class="bi bi-gear"></i>
             </a>
-        </div>
+        </div> --}}
     </header>
 
     {{-- Flash Messages --}}

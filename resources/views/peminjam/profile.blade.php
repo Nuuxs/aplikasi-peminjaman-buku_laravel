@@ -199,6 +199,7 @@
     }
 
     .form-control-loka::placeholder { color: #bbc8b7; }
+
     .form-control-loka:disabled {
         background: #f5f5f5;
         color: var(--text-muted);
@@ -229,9 +230,7 @@
     }
 
     /* ===== PROGRESS BAR ===== */
-    .profile-progress-wrap {
-        margin-bottom: 20px;
-    }
+    .profile-progress-wrap { margin-bottom: 20px; }
 
     .progress-label {
         display: flex;
@@ -273,12 +272,41 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
+        margin-bottom: 24px;
     }
 
     .btn-save:hover {
         background: var(--green-dark);
         transform: translateY(-2px);
         box-shadow: 0 8px 24px rgba(45,90,39,.25);
+    }
+
+    .btn-save.btn-password {
+        background: #1565c0;
+    }
+
+    .btn-save.btn-password:hover {
+        background: #0d47a1;
+        box-shadow: 0 8px 24px rgba(21,101,192,.25);
+    }
+
+    /* Divider */
+    .section-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 8px 0 24px;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--cream-border);
     }
 
     /* ===== ANIMATIONS ===== */
@@ -292,6 +320,7 @@
     .anim-2 { animation-delay: .10s; }
     .anim-3 { animation-delay: .15s; }
     .anim-4 { animation-delay: .20s; }
+    .anim-5 { animation-delay: .25s; }
 </style>
 @endpush
 
@@ -324,10 +353,10 @@
 
     {{-- Profile Completeness --}}
     @php
-        $fields    = ['name', 'phone', 'address'];
-        $filled    = collect($fields)->filter(fn($f) => !empty($user->$f))->count();
-        $percent   = round(($filled / count($fields)) * 100);
-        $isComplete = $percent === 100;
+        $fields     = ['name', 'phone', 'address'];
+        $filled     = collect($fields)->filter(fn($f) => !empty(trim($user->$f ?? '')))->count();
+        $percent    = round(($filled / count($fields)) * 100);
+        $isComplete = $filled === count($fields);
     @endphp
 
     <div class="profile-progress-wrap anim anim-2">
@@ -359,11 +388,14 @@
         </div>
     @endif
 
+    {{-- ══════════════════════════
+         FORM 1: DATA DIRI
+    ══════════════════════════ --}}
     <form method="POST" action="{{ route('peminjam.profile.update') }}">
         @csrf
         @method('PUT')
+        <input type="hidden" name="form_type" value="profile">
 
-        {{-- Data Diri --}}
         <div class="form-card anim anim-3">
             <div class="form-card-header">
                 <div class="form-card-icon"><i class="bi bi-person-fill"></i></div>
@@ -424,23 +456,40 @@
             </div>
         </div>
 
-        {{-- Ganti Password --}}
+        <button type="submit" class="btn-save anim anim-4">
+            <i class="bi bi-person-check"></i> Simpan Data Diri
+        </button>
+    </form>
+
+    {{-- Divider --}}
+    <div class="section-divider anim anim-4">
+        <i class="bi bi-shield-lock"></i> Keamanan Akun
+    </div>
+
+    {{-- ══════════════════════════
+         FORM 2: GANTI PASSWORD
+    ══════════════════════════ --}}
+    <form method="POST" action="{{ route('peminjam.profile.update') }}">
+        @csrf
+        @method('PUT')
+        <input type="hidden" name="form_type" value="password">
+
         <div class="form-card anim anim-4">
             <div class="form-card-header">
                 <div class="form-card-icon"><i class="bi bi-shield-lock-fill"></i></div>
                 <div>
-                    <div class="form-card-title">Keamanan Akun</div>
-                    <div class="form-card-subtitle">Kosongkan jika tidak ingin mengubah password</div>
+                    <div class="form-card-title">Ganti Password</div>
+                    <div class="form-card-subtitle">Buat password baru untuk keamanan akunmu</div>
                 </div>
             </div>
             <div class="form-card-body">
 
                 <div class="form-group">
-                    <label class="form-label-loka">Password Baru</label>
+                    <label class="form-label-loka">Password Baru <span class="required">*</span></label>
                     <div style="position:relative;">
                         <input type="password" name="password" id="passwordInput"
                                class="form-control-loka" placeholder="Minimal 8 karakter"
-                               style="padding-right:44px;">
+                               style="padding-right:44px;" required>
                         <button type="button" onclick="togglePassword('passwordInput', this)"
                                 style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;">
                             <i class="bi bi-eye"></i>
@@ -452,11 +501,11 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom:0;">
-                    <label class="form-label-loka">Konfirmasi Password Baru</label>
+                    <label class="form-label-loka">Konfirmasi Password Baru <span class="required">*</span></label>
                     <div style="position:relative;">
                         <input type="password" name="password_confirmation" id="passwordConfirmInput"
                                class="form-control-loka" placeholder="Ulangi password baru"
-                               style="padding-right:44px;">
+                               style="padding-right:44px;" required>
                         <button type="button" onclick="togglePassword('passwordConfirmInput', this)"
                                 style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;">
                             <i class="bi bi-eye"></i>
@@ -467,12 +516,11 @@
             </div>
         </div>
 
-        {{-- Submit --}}
-        <button type="submit" class="btn-save anim anim-4">
-            <i class="bi bi-check-circle"></i> Simpan Perubahan
+        <button type="submit" class="btn-save btn-password anim anim-5">
+            <i class="bi bi-shield-check"></i> Simpan Password
         </button>
-
     </form>
+
 </div>
 
 @endsection

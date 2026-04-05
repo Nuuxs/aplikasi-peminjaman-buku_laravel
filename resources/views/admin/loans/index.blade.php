@@ -402,7 +402,7 @@
                         $dueDate    = \Carbon\Carbon::parse($loan->due_date);
                         $today      = now();
                         $overdueDays = $today->gt($dueDate) && in_array($loan->status, ['approved','overdue'])
-                            ? $dueDate->diffInDays($today) : 0;
+                            ? (int) $dueDate->diffInDays($today) : 0;
                     @endphp
                     <tr>
                         {{-- Kode --}}
@@ -451,7 +451,7 @@
                             @if($overdueDays > 0)
                                 <div class="overdue-days">
                                     <i class="bi bi-exclamation-triangle-fill" style="font-size:10px;"></i>
-                                    +{{ $overdueDays }} hari
+                                    +{{ (int) $overdueDays }} hari
                                 </div>
                             @endif
                         </td>
@@ -581,3 +581,4 @@
     }
 </script>
 @endpush
+
